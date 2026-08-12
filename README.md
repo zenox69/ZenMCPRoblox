@@ -312,39 +312,6 @@ npm run test:live
 It fails rather than pretending Studio is connected when the external plugin is
 unavailable.
 
-## Private GitHub repository
-
-Before the first push, verify that `.zenmcp/`, `dist/`, `.reference/`,
-`.agent-history/`, `node_modules/`, and `.env` do not appear in `git status`.
-Private repositories still require normal secret hygiene.
-
-Using the GitHub CLI:
-
-```powershell
-cd ZenMCPRoblox
-git init
-git add .
-git status
-git commit -m "Initial private ZenMCPRoblox implementation"
-gh repo create ZenMCPRoblox --private --source=. --remote=origin --push
-```
-
-Or create an empty **private** repository on GitHub, then:
-
-```powershell
-git init
-git add .
-git status
-git commit -m "Initial private ZenMCPRoblox implementation"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/ZenMCPRoblox.git
-git push -u origin main
-```
-
-Never commit `.zenmcp/config.json` or `dist/extension/config.json`. If either is
-ever exposed, delete it, rerun setup to generate a new token, rebuild the
-extension, and reload it.
-
 ## Project layout
 
 ```text
@@ -414,8 +381,8 @@ Thank you to these maintainers and communities for making this project possible.
 ## License and third-party notices
 
 No project license has been granted by this repository unless a `LICENSE` file is
-added by the repository owner. A private GitHub repository does not change the
-licenses of its dependencies or referenced projects.
+added by the repository owner. Repository visibility does not change the licenses
+of its dependencies or referenced projects.
 
 - `@chrrxs/robloxstudio-mcp`: MIT License; see its upstream repository/package.
 - ZeroScript-Free: GPL-3.0; credited as architectural inspiration only.
