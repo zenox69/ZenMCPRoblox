@@ -1,0 +1,36 @@
+{
+  "name": "zen-mcp-roblox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Secure local bridge and agent controller for Roblox Studio MCP.",
+  "type": "module",
+  "bin": { "zenmcp": "dist/src/cli/index.js" },
+  "main": "dist/src/server/index.js",
+  "scripts": {
+    "build": "npm run clean && tsc -p tsconfig.json && node scripts/build-extension.mjs",
+    "clean": "node scripts/clean.mjs",
+    "setup": "npm run build && node dist/src/cli/index.js setup",
+    "start": "node dist/src/cli/index.js start",
+    "doctor": "node dist/src/cli/index.js doctor",
+    "mcp": "node dist/src/cli/index.js mcp",
+    "safe": "node dist/src/cli/index.js mode safe",
+    "edit": "node dist/src/cli/index.js mode edit",
+    "test": "npm run build && node --test dist/tests/unit/*.test.js dist/tests/integration/*.test.js",
+    "test:live": "npm run build && set ZEN_MCP_LIVE_TEST=1&& node --test dist/tests/integration/live-studio.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@chrrxs/robloxstudio-mcp": "latest",
+    "@modelcontextprotocol/sdk": "^1.17.5",
+    "ws": "^8.18.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.18.1",
+    "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}

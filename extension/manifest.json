@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "ZenMCPRoblox",
+  "version": "0.1.0",
+  "description": "Secure structured adapter between supported AI chat sites and the local ZenMCPRoblox bridge.",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "assets/icon-16.png", "32": "assets/icon-32.png", "48": "assets/icon-48.png", "128": "assets/icon-128.png" },
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*", "ws://127.0.0.1/*", "ws://localhost/*"],
+  "background": { "service_worker": "src/background/service-worker.js", "type": "module" },
+  "content_scripts": [{
+    "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*", "https://chat.deepseek.com/*", "https://gemini.google.com/*", "https://kimi.com/*", "https://www.kimi.com/*", "https://chat.z.ai/*", "https://chat.qwen.ai/*", "https://arena.ai/*", "https://meta.ai/*", "https://www.meta.ai/*"],
+    "js": ["src/content/action-parser.js", "src/content/content.js", "src/content/provider-profiles.js", "src/content/session-instruction.js", "src/content/webchat-provider.js"],
+    "css": ["src/content/chatgpt-provider.css"],
+    "run_at": "document_start"
+  }],
+  "action": { "default_popup": "src/popup/popup.html", "default_title": "ZenMCPRoblox", "default_icon": { "16": "assets/icon-16.png", "32": "assets/icon-32.png" } },
+  "options_page": "src/settings/settings.html",
+  "web_accessible_resources": [{ "resources": ["config.json", "assets/zen.svg", "assets/icon-128.png"], "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*", "https://chat.deepseek.com/*", "https://gemini.google.com/*", "https://kimi.com/*", "https://www.kimi.com/*", "https://chat.z.ai/*", "https://chat.qwen.ai/*", "https://arena.ai/*", "https://meta.ai/*", "https://www.meta.ai/*"] }],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'; connect-src ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:*" }
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header class="hero">
+    <div class="brand"><span class="logo-wrap"><img src="../../assets/icon-128.png" alt="ZenMCPRoblox"></span><div><strong>ZenMCPRoblox</strong><span>AI → Roblox Studio</span></div></div>
+    <span id="mode" class="mode-pill safe">SAFE</span>
+  </header>
+  <main>
+    <section class="summary"><span id="summary-dot" class="pulse"></span><div><strong id="summary-title">Checking connections</strong><span id="summary-copy">Starting secure local link…</span></div></section>
+    <section class="card" aria-label="Connection status">
+      <div class="row"><span><i></i>AI Chat</span><b id="aiChat">Checking</b></div>
+      <div class="row"><span><i></i>Local Bridge</span><b id="bridge">Checking</b></div>
+      <div class="row"><span><i></i>Roblox MCP</span><b id="upstream">Checking</b></div>
+      <div class="row"><span><i></i>Roblox Studio</span><b id="studio">Checking</b></div>
+    </section>
+    <button id="toggle" class="mode-button"><span class="mode-icon">✦</span><span><strong>Enable Edit Mode</strong><small>Allow approved changes in Studio</small></span></button>
+    <div class="button-grid">
+      <button id="connect" class="primary">Connect</button><button id="disconnect" class="secondary">Disconnect</button>
+      <button id="docs" class="secondary wide">Roblox Creator Documentation ↗</button>
+      <button id="settings" class="ghost wide">Connection settings</button>
+    </div>
+    <p id="error" role="alert"></p>
+  </main>
+  <footer><span>Local-only authenticated bridge</span><span>v0.1.0</span></footer>
+  <script src="popup.js"></script>
+</body>
+</html>

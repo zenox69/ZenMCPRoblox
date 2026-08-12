@@ -1,0 +1,28 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+*.sqlite
+*.sqlite3
+.reference/
+.zenmcp/
+.agent-history/*
+!.agent-history/.gitkeep
+
+# Local/editor/OS artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.tmp
+
+# Roblox places and local test artifacts
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+coverage/
