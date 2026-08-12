@@ -380,9 +380,23 @@ Thank you to these maintainers and communities for making this project possible.
 
 ## License and third-party notices
 
-No project license has been granted by this repository unless a `LICENSE` file is
-added by the repository owner. Repository visibility does not change the licenses
-of its dependencies or referenced projects.
+Original ZenMCPRoblox materials are distributed under the proprietary
+[ZenMCPRoblox Reference-Only License](LICENSE). You may link to, cite, discuss,
+review, and learn from the project's ideas, but you may not copy, modify,
+redistribute, republish, create derivative works from, or incorporate its code,
+assets, documentation, or other copyrightable expression without separate prior
+written permission. This is not an open-source license.
+
+Selling ZenMCPRoblox is prohibited. This includes paid downloads, subscriptions,
+paywalled access, marketplace listings, monetized hosting, paid bundles,
+rebranded copies, commercial derivatives, and donations tied to receiving or
+using the software. Only a separate written agreement from the copyright holder
+can authorize commercial use.
+
+Copyright protects source-code expression rather than underlying ideas, methods,
+or systems. Clean, independently written implementations of general ideas are
+permitted by the license as long as they do not copy ZenMCPRoblox's protected
+expression.
 
 - `@chrrxs/robloxstudio-mcp`: MIT License; see its upstream repository/package.
 - ZeroScript-Free: GPL-3.0; credited as architectural inspiration only.

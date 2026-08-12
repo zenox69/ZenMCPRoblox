@@ -1,0 +1,141 @@
+ZenMCPRoblox Reference-Only License, Version 1.0
+
+Copyright (c) 2026 the ZenMCPRoblox copyright holder(s).
+All rights reserved.
+
+1. PURPOSE
+
+This is a proprietary, source-available, reference-only license. It is not an
+open-source or free-software license. Except for the limited permissions stated
+below, no rights are granted by implication, estoppel, or otherwise.
+
+2. DEFINITIONS
+
+"Software" means the original source code, compiled code, documentation,
+graphics, icons, user interfaces, tests, configuration, and other original
+materials distributed in this ZenMCPRoblox repository.
+
+"Reference" means identifying, linking to, citing, discussing, reviewing, or
+describing the Software, or learning from its uncopyrightable ideas, concepts,
+methods, interfaces, protocols, or general architecture without copying its
+copyrightable expression.
+
+"Licensor" means the copyright holder or holders of the original
+ZenMCPRoblox materials.
+
+3. PERMITTED REFERENCE USE
+
+You may:
+
+a. Link to or cite the ZenMCPRoblox repository or project;
+
+b. Refer to the project by name in commentary, research, reviews, comparisons,
+   documentation, or educational discussion;
+
+c. Describe its features, behavior, protocols, concepts, methods, and general
+   architecture; and
+
+d. Create an independently written implementation of ideas, concepts, methods,
+   protocols, or functionality, provided that you do not copy, translate,
+   adapt, closely paraphrase, or derive that implementation from the
+   copyrightable expression of the Software.
+
+Where reasonably possible, a public Reference should identify ZenMCPRoblox and
+link to its repository or otherwise identify its copyright holder.
+
+4. NO PERMISSION TO COPY OR USE
+
+Unless you receive separate prior written permission from the Licensor, you may
+not, in whole or in substantial part:
+
+a. Copy, reproduce, republish, mirror, upload, redistribute, transmit, or make
+   the Software available to another person or service;
+
+b. Modify, translate, adapt, reverse engineer, decompile, disassemble, or create
+   derivative works based on the Software;
+
+c. Incorporate the Software or any substantial portion of it into another
+   program, extension, service, repository, dataset, model-training corpus,
+   product, or work;
+
+d. Sell, license, sublicense, rent, lease, host, monetize, commercially exploit,
+   or provide the Software as a service;
+
+e. Remove, hide, or alter copyright, attribution, license, trademark, or
+   proprietary notices; or
+
+f. Use the Software's original graphics, icons, branding, documentation, or
+   user-interface expression in another project.
+
+Access to a repository, possession of a copy, or visibility of source code does
+not grant permission beyond Section 3. Incidental technical copies made solely
+by an authorized repository host to display the repository do not grant any
+additional right to a viewer or collaborator.
+
+5. NO SALE OR COMMERCIAL EXPLOITATION
+
+The Software is not for sale. Without separate prior written permission from
+the Licensor, you may not directly or indirectly charge money, collect a fee,
+require a paid subscription or donation, place access behind a paywall, exchange
+the Software for anything of value, or otherwise receive commercial benefit for:
+
+a. A copy of the Software or access to any part of it;
+
+b. Installation, distribution, hosting, operation, support, or access to the
+   Software as a product or service;
+
+c. A bundle, marketplace listing, extension, application, product, or service
+   containing or derived from the Software; or
+
+d. Modified, translated, rebranded, compiled, packaged, or derivative versions
+   of the Software.
+
+Advertising, sponsorship, donations, or other monetization tied to access to or
+distribution of the Software is prohibited. This section does not restrict an
+independently written implementation permitted by Section 3(d) that does not
+copy or derive from the Software's copyrightable expression.
+
+6. CONTRIBUTIONS AND COLLABORATORS
+
+No permission to contribute, modify, distribute, or sublicense the Software is
+granted by this license. Any collaborator, contractor, or contributor must have
+separate written authorization from the Licensor. Submission or acceptance of a
+contribution does not change ownership or licensing unless agreed in writing.
+
+7. THIRD-PARTY MATERIALS
+
+This license applies only to original ZenMCPRoblox materials owned by the
+Licensor. It does not replace, restrict, or relicense third-party materials.
+Third-party packages, APIs, trademarks, documentation, and referenced projects
+remain subject to their respective terms, including but not limited to:
+
+- @chrrxs/robloxstudio-mcp, distributed under its upstream MIT License; and
+- ZeroScript-Free, distributed under GPL-3.0 and referenced only for credit and
+  architectural inspiration.
+
+8. TRADEMARKS
+
+No trademark rights are granted. You may use the ZenMCPRoblox name only as
+reasonably necessary for a permitted Reference and not in a way that suggests
+affiliation, sponsorship, endorsement, or origin.
+
+9. TERMINATION
+
+Any permission granted by this license terminates automatically if you violate
+its terms. Upon termination, you must cease all unauthorized use and remove all
+unauthorized copies under your control. Sections intended by their nature to
+survive termination remain effective.
+
+10. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, TITLE, AND NON-INFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED BY LAW,
+THE LICENSOR IS NOT LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING
+FROM OR RELATED TO THE SOFTWARE OR ITS USE.
+
+11. SEPARATE PERMISSION
+
+For permission beyond this license, contact the repository owner. Any exception
+must be granted in a separate written agreement signed or expressly confirmed by
+the Licensor.

@@ -2,6 +2,7 @@
   "name": "zen-mcp-roblox",
   "version": "0.1.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Secure local bridge and agent controller for Roblox Studio MCP.",
   "type": "module",
   "bin": { "zenmcp": "dist/src/cli/index.js" },
