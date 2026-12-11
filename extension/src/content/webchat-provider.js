@@ -3,7 +3,7 @@
   if (window.top !== window || !globalThis.ZenMcpActionParser || !globalThis.ZenMcpProviderProfiles || !globalThis.ZenMcpSessionInstruction) return;
   const profile = globalThis.ZenMcpProviderProfiles.resolve(location.hostname);
   if (!profile) return;
-  const state = { active: false, busy: false, steps: 0, prefix: "", processed: new Set(), observer: null, settleTimer: null };
+  const state = { active: false, busy: false, steps: 0, prefix: "", processed: new Set(), observer: null, settleTimer: null, starting: false, route: "", pollTimer: null };
   const MAX_STEPS = 30;
   const POSITION_KEY = `panelPosition:${profile.id}`;
   let bar;
@@ -73,13 +73,14 @@
     if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) placePanel(saved.left, saved.top);
   }
   async function begin() {
-    if (state.active) return;
-    setStatus("Connecting…");
+    if (state.active || state.starting) return;
+    state.starting = true; toggleButtons(); setStatus("Connecting…");
     const listing = await bridgeRequest("tools/list", {});
+    state.starting = false; toggleButtons();
     if (!listing.ok) { setStatus(listing.error?.message || "Bridge offline"); return; }
     const tools = Array.isArray(listing.result) ? listing.result : [];
     if (!tools.length) { setStatus("No MCP tools discovered"); return; }
-    state.active = true; state.steps = 0; state.prefix = crypto.randomUUID(); state.processed.clear(); toggleButtons(); observe();
+    state.active = true; state.steps = 0; state.prefix = crypto.randomUUID(); state.route = location.pathname; state.processed.clear(); toggleButtons(); observe();
     const catalogue = tools.map(tool => ({ name: tool.name, description: tool.description || "", inputSchema: tool.inputSchema || { type: "object" }, readOnly: tool.annotations?.readOnlyHint === true }));
     try {
       await sendMessage(globalThis.ZenMcpSessionInstruction.build(catalogue, { prefix: state.prefix, provider: profile.name }));
@@ -87,20 +88,29 @@
     } catch (error) { stop(); setStatus(error instanceof Error ? error.message : String(error)); }
   }
   function stop() {
-    state.active = false; state.prefix = ""; state.busy = false; clearTimeout(state.settleTimer); state.observer?.disconnect(); state.observer = null; toggleButtons(); setStatus("Stopped");
+    state.active = false; state.prefix = ""; state.busy = false; clearTimeout(state.settleTimer); state.settleTimer = null; clearInterval(state.pollTimer); state.pollTimer = null; state.observer?.disconnect(); state.observer = null; toggleButtons(); setStatus("Stopped");
   }
   function observe() {
     state.observer?.disconnect(); state.observer = new MutationObserver(scheduleScan);
-    state.observer.observe(document.body, { childList: true, subtree: true, characterData: true }); scheduleScan();
+    state.observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-testid", "aria-label", "disabled"] });
+    clearInterval(state.pollTimer); state.pollTimer = setInterval(scheduleScan, 1500); scheduleScan();
   }
   function scheduleScan() {
-    if (!state.active || state.busy) return;
-    clearTimeout(state.settleTimer); state.settleTimer = setTimeout(() => void scan(), 900);
+    if (!state.active || state.busy || state.settleTimer !== null) return;
+    state.settleTimer = setTimeout(() => { state.settleTimer = null; void scan().catch(error => { stop(); setStatus(error instanceof Error ? error.message : String(error)); }); }, 900);
   }
   async function scan() {
-    if (!state.active || state.busy || generationInProgress()) return;
-    for (const message of queryAll(profile.assistant)) {
-      for (const action of globalThis.ZenMcpActionParser.parse(message.textContent || "")) {
+    if (!state.active || state.busy) return;
+    // A newly created chat can change from / to /c/... once its first reply arrives.
+    if (state.route === "/" && location.pathname.startsWith("/c/")) state.route = location.pathname;
+    if (state.route !== location.pathname) { stop(); setStatus("Chat changed — start a new session"); return; }
+    if (generationInProgress()) { scheduleScan(); return; }
+    const messages = queryAll(profile.assistant).filter(isVisible);
+    for (const message of messages) {
+      const blocks = [...message.querySelectorAll("pre code, pre")].filter(isVisible);
+      const rendered = [message.innerText, message.textContent, ...blocks.flatMap(block => [block.innerText, block.textContent])];
+      const actions = rendered.flatMap(text => globalThis.ZenMcpActionParser.parse(text || ""));
+      for (const action of actions) {
         if (!state.active || !action.id.startsWith(`${state.prefix}:`) || state.processed.has(action.id)) continue;
         state.processed.add(action.id); await execute(action); return;
       }
@@ -121,11 +131,11 @@
   async function sendMessage(text, prefix = state.prefix) {
     const composer = await waitFor(profile.composer, `${profile.name} composer was not found`);
     if (!state.active || state.prefix !== prefix) return;
-    const existing = composer.value ?? composer.textContent ?? "";
-    if (existing.trim()) throw new Error("Composer contains unsent text; clear it before continuing ZenMCP");
+    const existing = composer.value ?? composer.innerText ?? composer.textContent ?? "";
+    if (existing.replace(/[\u200b\u200c\u200d\ufeff]/g, "").trim()) throw new Error("Composer contains unsent text; clear it before continuing ZenMCP");
     writeComposer(composer, text);
     const send = await waitForSend();
-    if (state.active && state.prefix === prefix) send.click();
+    if (state.active && state.prefix === prefix && state.route === location.pathname) send.click();
   }
   function writeComposer(composer, text) {
     composer.focus();
@@ -163,9 +173,14 @@
     throw new Error(error);
   }
   function generationInProgress() { return Boolean(iconButton(profile.stopIcon) || queryFirst(profile.stop)); }
-  function bridgeRequest(method, params, id = crypto.randomUUID()) { return chrome.runtime.sendMessage({ type: "bridge-request", payload: { v: 1, type: "request", id, method, params } }); }
+  async function bridgeRequest(method, params, id = crypto.randomUUID()) {
+    try {
+      const response = await chrome.runtime.sendMessage({ type: "bridge-request", payload: { v: 1, type: "request", id, method, params } });
+      return response || { ok: false, error: { code: "NO_RESPONSE", message: "Extension did not respond; reconnect and start a new session." } };
+    } catch (error) { return { ok: false, error: { code: "EXTENSION_ERROR", message: error instanceof Error ? error.message : String(error) } }; }
+  }
   function delay(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-  function toggleButtons() { if (!bar) return; bar.querySelector('[data-zen="start"]').disabled = state.active; bar.querySelector('[data-zen="stop"]').disabled = !state.active; }
+  function toggleButtons() { if (!bar) return; bar.querySelector('[data-zen="start"]').disabled = state.active || state.starting; bar.querySelector('[data-zen="stop"]').disabled = !state.active; }
   function setStatus(value, on = false) { if (!bar) return; const element = bar.querySelector(".zen-state"); element.textContent = value; element.classList.toggle("on", on); }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) scheduleScan(); });
   window.addEventListener("focus", scheduleScan);
