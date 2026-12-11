@@ -9,9 +9,12 @@ let autoConnect = true;
 let connecting;
 
 async function getConfig() {
+  await chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
   const bundled = await fetch(chrome.runtime.getURL("config.json")).then(response => response.json());
   const saved = await chrome.storage.local.get(["host", "port", "token"]);
-  return { host: saved.host || bundled.host, port: Number(saved.port || bundled.port), token: saved.token || bundled.token };
+  const config = { host: saved.host || bundled.host, port: Number(saved.port || bundled.port), token: saved.token || bundled.token };
+  if (!["127.0.0.1", "localhost"].includes(config.host) || !Number.isInteger(config.port) || config.port < 1024 || config.port > 65535) throw new Error("Invalid loopback settings");
+  return config;
 }
 
 function publish() { chrome.runtime.sendMessage({ type: "zenmcp-state", state }).catch(() => {}); }
@@ -68,6 +71,8 @@ async function enableConnection() {
 async function disconnect() {
   autoConnect = false; await chrome.storage.local.set({ autoConnect: false });
   clearTimeout(reconnectTimer); clearInterval(heartbeatTimer); heartbeatTimer = undefined;
+  for (const resolve of pending.values()) resolve({ ok: false, error: { code: "DISCONNECTED", message: "Disconnected by user; in-flight operation may continue" } });
+  pending.clear();
   socket?.close(1000, "user disconnected"); socket = undefined;
   setOffline("Disconnected by user");
 }
@@ -129,8 +134,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "disconnect") { disconnect().then(() => sendResponse({ ok: true })); return true; }
   if (message?.type === "presence") { if (sender.tab?.id) { aiChatTabs.add(sender.tab.id); state.aiChat = true; } if (autoConnect) void connect(); sendResponse({ ok: true }); return; }
   if (message?.type === "state") { if (autoConnect && !state.authenticated) void connect(); sendResponse(state); return; }
-  if (message?.type === "bridge-request") { request(message.payload).then(sendResponse); return true; }
-  if (message?.type === "mode") { setMode(message.mode).then(sendResponse); return true; }
+  if (message?.type === "panel-position-get" && sender.tab && /^panelPosition:[a-z]+$/.test(message.key)) { chrome.storage.local.get(message.key).then(sendResponse); return true; }
+  if (message?.type === "panel-position-set" && sender.tab && /^panelPosition:[a-z]+$/.test(message.key)) { chrome.storage.local.set({ [message.key]: message.value }).then(() => sendResponse({ ok: true })); return true; }
+  if (message?.type === "bridge-request") {
+    if (!sender.tab || !["tools/list", "tools/call"].includes(message.payload?.method)) { sendResponse({ ok: false, error: { code: "FORBIDDEN", message: "Unapproved content request" } }); return; }
+    request(message.payload).then(sendResponse); return true;
+  }
+  if (message?.type === "mode" && !sender.tab) { setMode(message.mode).then(sendResponse); return true; }
 });
 
 chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === RECONNECT_ALARM) void refreshStatus(); });

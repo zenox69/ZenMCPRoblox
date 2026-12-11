@@ -5,13 +5,13 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
 const schema = z.object({
-  host: z.string().default("127.0.0.1"),
+  host: z.enum(["127.0.0.1", "localhost"]).default("127.0.0.1"),
   port: z.number().int().min(1024).max(65535).default(39393),
   token: z.string().min(32),
   mode: z.enum(["safe", "edit"]).default("safe"),
   requestTimeoutMs: z.number().int().min(1000).max(120000).default(30000),
   rateLimitPerMinute: z.number().int().min(1).max(1000).default(120),
-  allowedOrigins: z.array(z.string()).default(["https://chatgpt.com", "https://chat.openai.com"]),
+  allowedOrigins: z.array(z.string()).default([]),
   autoInstallPlugin: z.boolean().default(true)
 });
 

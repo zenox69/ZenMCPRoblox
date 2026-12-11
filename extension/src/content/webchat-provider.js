@@ -57,7 +57,7 @@
       if (!drag || drag.pointerId !== event.pointerId) return;
       drag = null; bar.classList.remove("dragging");
       const rect = bar.getBoundingClientRect();
-      void chrome.storage.local.set({ [POSITION_KEY]: { left: Math.round(rect.left), top: Math.round(rect.top) } });
+      void chrome.runtime.sendMessage({ type: "panel-position-set", key: POSITION_KEY, value: { left: Math.round(rect.left), top: Math.round(rect.top) } });
     };
     handle.addEventListener("pointerup", finish); handle.addEventListener("pointercancel", finish);
     window.addEventListener("resize", () => { const rect = bar.getBoundingClientRect(); placePanel(rect.left, rect.top); });
@@ -69,7 +69,7 @@
     bar.style.right = "auto"; bar.style.bottom = "auto";
   }
   async function restorePosition() {
-    const saved = (await chrome.storage.local.get(POSITION_KEY))[POSITION_KEY];
+    const saved = (await chrome.runtime.sendMessage({ type: "panel-position-get", key: POSITION_KEY }))?.[POSITION_KEY];
     if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) placePanel(saved.left, saved.top);
   }
   async function begin() {
@@ -87,7 +87,7 @@
     } catch (error) { stop(); setStatus(error instanceof Error ? error.message : String(error)); }
   }
   function stop() {
-    state.active = false; state.busy = false; clearTimeout(state.settleTimer); state.observer?.disconnect(); state.observer = null; toggleButtons(); setStatus("Stopped");
+    state.active = false; state.prefix = ""; state.busy = false; clearTimeout(state.settleTimer); state.observer?.disconnect(); state.observer = null; toggleButtons(); setStatus("Stopped");
   }
   function observe() {
     state.observer?.disconnect(); state.observer = new MutationObserver(scheduleScan);
@@ -108,19 +108,24 @@
   }
   async function execute(action) {
     if (++state.steps > MAX_STEPS) { stop(); setStatus("Stopped: 30-step safety limit"); return; }
+    const sessionPrefix = state.prefix;
     state.busy = true; setStatus(`Running ${action.params.name}…`, true);
     const response = await bridgeRequest("tools/call", action.params, action.id);
+    if (!state.active || state.prefix !== sessionPrefix) return;
     const envelope = response.ok ? { v: 1, id: action.id, ok: true, result: response.result } : { v: 1, id: action.id, ok: false, error: response.error || { code: "UNKNOWN", message: "Tool failed" } };
     const feedback = `<zenmcp-result>\n${JSON.stringify(envelope)}\n</zenmcp-result>\nContinue the task. Emit another zenmcp-action only if another tool call is required; otherwise answer the user normally.`;
-    try { await sendMessage(feedback); setStatus(`Waiting for ${profile.name}…`, true); }
+    try { await sendMessage(feedback, sessionPrefix); if (!state.active || state.prefix !== sessionPrefix) return; setStatus(`Waiting for ${profile.name}…`, true); }
     catch (error) { stop(); setStatus(error instanceof Error ? error.message : String(error)); return; }
     state.busy = false; scheduleScan();
   }
-  async function sendMessage(text) {
+  async function sendMessage(text, prefix = state.prefix) {
     const composer = await waitFor(profile.composer, `${profile.name} composer was not found`);
+    if (!state.active || state.prefix !== prefix) return;
+    const existing = composer.value ?? composer.textContent ?? "";
+    if (existing.trim()) throw new Error("Composer contains unsent text; clear it before continuing ZenMCP");
     writeComposer(composer, text);
     const send = await waitForSend();
-    send.click();
+    if (state.active && state.prefix === prefix) send.click();
   }
   function writeComposer(composer, text) {
     composer.focus();
