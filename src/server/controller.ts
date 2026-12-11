@@ -51,7 +51,7 @@ export class ZenController {
 
   async callTool(name: string, args: Record<string, unknown> = {}, mode: Mode = this.permissions.mode): Promise<ToolCallResult> {
     const tool = this.registry.get(name);
-    if (!tool) throw new Error(`Unknown tool: ${name}`);
+    if (!tool) throw new Error(this.backend.connected ? `Unknown tool: ${name}` : "Roblox MCP backend is offline; local bridge is online. Wait for backend connection.");
     const risk = new PermissionManager(mode).assertAllowed(tool);
     let validate = this.validators.get(name);
     if (!validate) { validate = this.validator.compile(tool.inputSchema); this.validators.set(name, validate); }

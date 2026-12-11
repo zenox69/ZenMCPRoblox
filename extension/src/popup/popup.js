@@ -16,8 +16,8 @@ function paint(state) {
   const ready = connections.bridge && connections.upstream && connections.studio;
   const partial = connections.bridge || connections.upstream || connections.studio;
   const dot = document.getElementById("summary-dot"); dot.className = `pulse ${ready ? "ready" : partial ? "" : "offline"}`;
-  document.getElementById("summary-title").textContent = ready ? "Ready for Roblox" : partial ? "Waiting for Studio" : "Bridge is offline";
-  document.getElementById("summary-copy").textContent = ready ? `${status.instances?.length || 1} Studio instance${status.instances?.length === 1 ? "" : "s"} available` : partial ? "Open Studio and check its MCP plugin" : "Run npm run start in ZenMCPRoblox";
+  document.getElementById("summary-title").textContent = ready ? "Ready for Roblox" : connections.bridge && !connections.upstream ? "Waiting for Roblox MCP" : partial ? "Waiting for Studio" : state.bridge ? "Authenticating local bridge" : "Bridge is offline";
+  document.getElementById("summary-copy").textContent = ready ? `${status.instances?.length || 1} Studio instance${status.instances?.length === 1 ? "" : "s"} available` : connections.bridge && !connections.upstream ? "Check the backend startup messages in your terminal" : partial ? "Open Studio and check its MCP plugin" : "Check local bridge status and connection settings";
   document.getElementById("error").textContent = state.error || "";
 }
 async function refresh() { paint(await chrome.runtime.sendMessage({ type: "state" })); }

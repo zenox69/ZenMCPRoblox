@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ZenMCPRoblox",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Secure structured adapter between supported AI chat sites and the local ZenMCPRoblox bridge.",
   "minimum_chrome_version": "116",
   "icons": {
@@ -83,6 +83,6 @@
     }
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; connect-src ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:*"
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:*"
   }
 }

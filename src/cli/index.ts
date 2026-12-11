@@ -33,9 +33,11 @@ async function setup(): Promise<void> {
 }
 
 async function updateUpstreamPackage(): Promise<void> {
-  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
   console.log("Checking @chrrxs/robloxstudio-mcp@3.6.0...");
-  await runProcess(npm, ["install", "@chrrxs/robloxstudio-mcp@3.6.0", "--save-exact"]);
+  const args = ["install", "@chrrxs/robloxstudio-mcp@3.6.0", "--save-exact"];
+  if (process.env.npm_execpath) await runProcess(process.execPath, [process.env.npm_execpath, ...args]);
+  else if (process.platform === "win32") await runProcess(process.env.ComSpec ?? "cmd.exe", ["/d", "/c", "npm", ...args]);
+  else await runProcess("npm", args);
   const packageFile = path.join(PROJECT_ROOT, "node_modules", "@chrrxs", "robloxstudio-mcp", "package.json");
   const metadata = JSON.parse(await readFile(packageFile, "utf8")) as { version?: string };
   console.log(`Roblox MCP backend ${metadata.version ?? "installed"}`);
@@ -46,18 +48,20 @@ async function start(): Promise<void> {
   const app = await startApplication();
   console.log(`[✓] Local Bridge ws://${app.config.host}:${app.config.port}/bridge`);
   console.log("[✓] Agent Controller");
-  console.log(`[✓] Roblox MCP (${app.controller.listTools().length} capabilities)`);
+  console.log("[…] Roblox MCP connecting (see backend status below)");
+  console.log(`Health: http://${app.config.host}:${app.config.port}/health`);
   let last = "";
   const show = async () => {
     const status = await app.controller.status(true);
     const current = JSON.stringify(status);
     if (current === last) return; last = current;
     console.log(`[${status.extension ? "✓" : "…"}] Browser Extension connection`);
+    console.log(`[${status.upstream ? "✓" : "…"}] Roblox MCP backend`);
     console.log(`[${status.studio ? "✓" : "…"}] Roblox Studio${status.studio ? ` (${status.instances.length} instance(s))` : " (waiting)"}`);
     console.log(`Mode: ${status.mode.toUpperCase()}\n${status.studio && status.extension ? "Ready." : "Waiting for remaining connections…"}`);
   };
   await show(); const timer = setInterval(() => void show(), 3000);
-  const stop = async () => { clearInterval(timer); await app.bridge.stop(); await app.controller.stop(); process.exit(0); };
+  const stop = async () => { clearInterval(timer); await app.stop(); process.exit(0); };
   process.on("SIGINT", () => void stop()); process.on("SIGTERM", () => void stop());
 }
 

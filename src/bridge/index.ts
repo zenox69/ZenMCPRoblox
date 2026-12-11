@@ -29,7 +29,7 @@ export class LocalBridge {
       if (req.url === "/health" && req.method === "GET") {
         void this.controller.status(true).then(status => {
           res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
-          res.end(JSON.stringify(status));
+          res.end(JSON.stringify({ bridge: status.bridge, controller: status.controller, upstream: status.upstream, extension: status.extension, studio: status.studio }));
         });
         return;
       }
@@ -42,10 +42,15 @@ export class LocalBridge {
       this.wss!.handleUpgrade(req, socket, head, ws => this.wss!.emit("connection", ws, req));
     });
     this.wss.on("connection", ws => this.accept(ws));
-    await new Promise<void>((resolve, reject) => {
-      this.http!.once("error", reject);
-      this.http!.listen(this.config.port, this.config.host, resolve);
-    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        this.http!.once("error", reject);
+        this.http!.listen(this.config.port, this.config.host, resolve);
+      });
+    } catch (error) {
+      await this.stop();
+      throw error;
+    }
     this.heartbeat = setInterval(() => this.pulse(), 15000);
   }
 
@@ -70,6 +75,7 @@ export class LocalBridge {
     const session: Session = { authenticated: false, requests: [], alive: true, mode: "safe", seen: new Set() };
     this.sessions.set(ws, session);
     const authTimer = setTimeout(() => ws.close(4001, "authentication timeout"), 5000);
+    ws.on("error", () => { ws.terminate(); });
     ws.on("pong", () => { session.alive = true; });
     ws.on("close", () => {
       clearTimeout(authTimer); this.sessions.delete(ws);
@@ -78,7 +84,7 @@ export class LocalBridge {
     ws.on("message", data => {
       void this.onMessage(ws, session, data.toString()).then(authenticated => {
         if (authenticated) clearTimeout(authTimer);
-      });
+      }).catch(error => { console.error("[bridge] request failed:", error instanceof Error ? error.message : String(error)); ws.close(1011, "bridge request failed"); });
     });
   }
 
