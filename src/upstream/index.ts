@@ -18,6 +18,7 @@ export class RobloxMcpBackend implements ToolBackend {
     this.transport = new StdioClientTransport({ command: process.execPath, args, cwd: PROJECT_ROOT, stderr: "pipe" });
     this.transport.stderr?.on("data", chunk => process.stderr.write(`[roblox-mcp] ${String(chunk)}`));
     this.client = new Client({ name: "zen-mcp-roblox", version: "0.1.0" });
+    this.client.onclose = () => { this.connected = false; this.client = undefined; };
     await this.client.connect(this.transport);
     this.connected = true;
   }
@@ -29,8 +30,15 @@ export class RobloxMcpBackend implements ToolBackend {
 
   async listTools(): Promise<ToolDescriptor[]> {
     if (!this.client) throw new Error("Upstream MCP is not connected");
-    const response = await this.client.listTools();
-    return response.tools as ToolDescriptor[];
+    const tools: ToolDescriptor[] = [];
+    let cursor: string | undefined;
+    do {
+      const response = await this.client.listTools(cursor ? { cursor } : undefined);
+      tools.push(...response.tools as ToolDescriptor[]);
+      cursor = response.nextCursor;
+      if (tools.length > 5000) throw new Error("Upstream tool catalogue exceeds limit");
+    } while (cursor);
+    return tools;
   }
 
   async callTool(name: string, args: Record<string, unknown>, timeoutMs = 30000): Promise<ToolCallResult> {

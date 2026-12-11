@@ -93,7 +93,7 @@ integration remain unaffected.
 
 ## Requirements
 
-- Node.js 20 or newer.
+- Node.js 22 or newer.
 - npm and npx.
 - Roblox Studio.
 - Chrome, Chromium, or a compatible Manifest V3 browser.
@@ -113,7 +113,7 @@ npm run setup
 Setup performs the following operations:
 
 1. Checks Node.js, npm, and npx.
-2. Installs or updates `@chrrxs/robloxstudio-mcp@latest`.
+2. Installs or updates `@chrrxs/robloxstudio-mcp@3.6.0`.
 3. Generates `.zenmcp/config.json` with a random local bridge token.
 4. Builds the TypeScript controller and browser extension.
 5. Installs or updates the matching upstream Roblox Studio plugin.
@@ -405,3 +405,7 @@ expression.
 
 Review dependency licenses before redistributing binaries or making this
 repository public.
+
+## Upgrade preview: Chrrxs 3.6.0
+
+The committed lockfile retains the 2.23.1 baseline for reproducible installs. Run `npm run setup` on Node 22+ to install exactly 3.6.0 and regenerate the local lockfile. Do not mix plugin and backend versions. Reload the extension and restart Studio. The v3 migration removes upstream undo; ZenMCP refuses unsupported rollback instead of executing arbitrary Luau. Pending operations must be reconciled via get_request_status before retrying. Browser connections start in Safe Mode; grants are scoped to the WebSocket connection, not yet individual tabs. Stopping a browser session suppresses late feedback but does not guarantee cancellation in Studio. Rotate previously used local tokens (stop ZenMCP, remove .zenmcp/config.json, rebuild, clear any saved extension token override, reload extension). Full per-tab isolation, snapshot recovery and live compatibility testing remain pending.

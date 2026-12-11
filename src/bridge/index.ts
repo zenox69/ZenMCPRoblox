@@ -11,7 +11,7 @@ const modeParams = z.object({ mode: z.enum(["safe", "edit"]) }).strict();
 const historyParams = z.object({ limit: z.number().int().min(1).max(500).optional() }).strict();
 const rollbackParams = z.object({ instance_id: z.string().optional() }).strict();
 
-interface Session { authenticated: boolean; requests: number[]; alive: boolean }
+interface Session { authenticated: boolean; requests: number[]; alive: boolean; mode: "safe" | "edit"; seen: Set<string> }
 
 export class LocalBridge {
   private http?: HttpServer;
@@ -24,6 +24,7 @@ export class LocalBridge {
 
   async start(): Promise<void> {
     if (this.http) return;
+    if (!["127.0.0.1", "localhost"].includes(this.config.host)) throw new Error("Bridge must bind to loopback");
     this.http = createServer((req, res) => {
       if (req.url === "/health" && req.method === "GET") {
         void this.controller.status(true).then(status => {
@@ -62,11 +63,11 @@ export class LocalBridge {
     const origin = req.headers.origin;
     if (!origin) return process.env.NODE_ENV === "test";
     if (/^chrome-extension:\/\/[a-p]{32}$/.test(origin)) return true;
-    return this.config.allowedOrigins.includes(origin);
+    return false; // browser page origins are never trusted
   }
 
   private accept(ws: WebSocket): void {
-    const session: Session = { authenticated: false, requests: [], alive: true };
+    const session: Session = { authenticated: false, requests: [], alive: true, mode: "safe", seen: new Set() };
     this.sessions.set(ws, session);
     const authTimer = setTimeout(() => ws.close(4001, "authentication timeout"), 5000);
     ws.on("pong", () => { session.alive = true; });
@@ -89,27 +90,29 @@ export class LocalBridge {
       if (!parsed.success || !secureEqual(parsed.data.token, this.config.token)) { ws.close(4003, "authentication failed"); return false; }
       session.authenticated = true; this.controller.extensionConnected = true;
       ws.send(JSON.stringify({ v: 1, type: "authenticated" }));
-      ws.send(JSON.stringify({ v: 1, type: "status", status: await this.controller.status(true) }));
+      ws.send(JSON.stringify({ v: 1, type: "status", status: { ...await this.controller.status(true), mode: session.mode } }));
       return true;
     }
     if (heartbeatSchema.safeParse(value).success) { ws.send(JSON.stringify({ v: 1, type: "heartbeat", at: Date.now() })); return true; }
     const parsed = requestSchema.safeParse(value);
     if (!parsed.success) { ws.send(JSON.stringify(failure("unknown", "INVALID_REQUEST", "Request does not match the ZenMCP protocol", parsed.error.flatten()))); return true; }
     if (!this.consumeRate(session)) { ws.send(JSON.stringify(failure(parsed.data.id, "RATE_LIMITED", "Too many requests"))); return true; }
-    const response = await this.withTimeout(this.dispatch(parsed.data), this.config.requestTimeoutMs)
+    if (session.seen.has(parsed.data.id) || session.seen.size >= 10000) { ws.send(JSON.stringify(failure(parsed.data.id, "DUPLICATE_OR_SESSION_LIMIT", "Duplicate request or session limit reached; reconnect when idle"))); return true; }
+    session.seen.add(parsed.data.id);
+    const response = await this.withTimeout(this.dispatch(parsed.data, session), this.config.requestTimeoutMs)
       .then(result => success(parsed.data.id, result))
       .catch(error => failure(parsed.data.id, error instanceof z.ZodError ? "INVALID_PARAMS" : "REQUEST_FAILED", error instanceof Error ? error.message : String(error)));
     ws.send(JSON.stringify(response));
     return true;
   }
 
-  private async dispatch(request: BridgeRequest): Promise<unknown> {
-    if (request.method === "status") return await this.controller.status(true);
+  private async dispatch(request: BridgeRequest, session: Session): Promise<unknown> {
+    if (request.method === "status") return { ...await this.controller.status(true), mode: session.mode };
     if (request.method === "tools/list") return this.controller.listTools();
-    if (request.method === "tools/call") { const p = callParams.parse(request.params); return await this.controller.callTool(p.name, p.arguments); }
-    if (request.method === "mode/set") { const p = modeParams.parse(request.params); this.controller.setMode(p.mode); return { mode: p.mode }; }
+    if (request.method === "tools/call") { const p = callParams.parse(request.params); return await this.controller.callTool(p.name, p.arguments, session.mode); }
+    if (request.method === "mode/set") { const p = modeParams.parse(request.params); session.mode = p.mode; return { mode: p.mode }; }
     if (request.method === "history/list") { const p = historyParams.parse(request.params); return await this.controller.history.list(p.limit); }
-    const p = rollbackParams.parse(request.params); return await this.controller.callTool("zen_rollback", p);
+    const p = rollbackParams.parse(request.params); return await this.controller.callTool("zen_rollback", p, session.mode);
   }
 
   private consumeRate(session: Session): boolean {
@@ -126,7 +129,7 @@ export class LocalBridge {
   }
   private async withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
     let timer: NodeJS.Timeout | undefined;
-    return await Promise.race([promise, new Promise<T>((_, reject) => { timer = setTimeout(() => reject(new Error(`Request timed out after ${ms}ms`)), ms); })]).finally(() => timer && clearTimeout(timer));
+    return await Promise.race([promise, new Promise<T>((_, reject) => { timer = setTimeout(() => reject(new Error(`Request timed out after ${ms}ms; operation may still be running. Reconcile before retrying`)), ms); })]).finally(() => timer && clearTimeout(timer));
   }
 }
 

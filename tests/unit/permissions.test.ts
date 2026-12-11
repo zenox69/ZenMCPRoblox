@@ -25,3 +25,10 @@ test("safe mode blocks writes until edit mode is explicit", () => {
   permissions.setMode("edit");
   assert.equal(permissions.assertAllowed(edit), "write");
 });
+
+test("unknown or mixed-action tools cannot bypass Safe Mode with annotations", () => {
+  const permissions = new PermissionManager("safe");
+  for (const name of ["get_future_mutation", "selection", "execute_luau", "solo_playtest"]) {
+    assert.throws(() => permissions.assertAllowed({ name, inputSchema: {}, annotations: { readOnlyHint: true } }), /Edit Mode/);
+  }
+});

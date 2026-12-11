@@ -1,0 +1,21 @@
+name: ZenMCP checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        backend: ['locked', '3.6.0']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - if: matrix.backend == '3.6.0'
+        run: npm install --no-save --package-lock=false @chrrxs/robloxstudio-mcp@3.6.0
+      - run: npm test

@@ -5,7 +5,9 @@
   "license": "SEE LICENSE IN LICENSE",
   "description": "Secure local bridge and agent controller for Roblox Studio MCP.",
   "type": "module",
-  "bin": { "zenmcp": "dist/src/cli/index.js" },
+  "bin": {
+    "zenmcp": "dist/src/cli/index.js"
+  },
   "main": "dist/src/server/index.js",
   "scripts": {
     "build": "npm run clean && tsc -p tsconfig.json && node scripts/build-extension.mjs",
@@ -19,12 +21,15 @@
     "test": "npm run build && node --test dist/tests/unit/*.test.js dist/tests/integration/*.test.js",
     "test:live": "npm run build && set ZEN_MCP_LIVE_TEST=1&& node --test dist/tests/integration/live-studio.test.js"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
-    "@chrrxs/robloxstudio-mcp": "latest",
+    "@chrrxs/robloxstudio-mcp": "2.23.1",
     "@modelcontextprotocol/sdk": "^1.17.5",
     "ws": "^8.18.3",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "ajv": "8.20.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -87,5 +87,5 @@ test("custom icon assets and remembered draggable panel are included", async () 
   const panel = await readFile(path.join(PROJECT_ROOT, "extension", "src", "content", "webchat-provider.js"), "utf8");
   assert.match(panel, /pointerdown/);
   assert.match(panel, /panelPosition:/);
-  assert.match(panel, /chrome\.storage\.local\.set/);
+  assert.match(panel, /panel-position-set/);
 });

@@ -34,8 +34,8 @@ async function setup(): Promise<void> {
 
 async function updateUpstreamPackage(): Promise<void> {
   const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-  console.log("Checking @chrrxs/robloxstudio-mcp@latest...");
-  await runProcess(npm, ["install", "@chrrxs/robloxstudio-mcp@latest", "--save"]);
+  console.log("Checking @chrrxs/robloxstudio-mcp@3.6.0...");
+  await runProcess(npm, ["install", "@chrrxs/robloxstudio-mcp@3.6.0", "--save-exact"]);
   const packageFile = path.join(PROJECT_ROOT, "node_modules", "@chrrxs", "robloxstudio-mcp", "package.json");
   const metadata = JSON.parse(await readFile(packageFile, "utf8")) as { version?: string };
   console.log(`Roblox MCP backend ${metadata.version ?? "installed"}`);
@@ -71,7 +71,7 @@ async function setMode(): Promise<void> {
 
 async function doctor(exitOnFailure = true): Promise<boolean> {
   const checks: Array<[string, boolean, string]> = [];
-  checks.push(["Node >=20", Number(process.versions.node.split(".")[0]) >= 20, "Install Node.js 20 or newer"]);
+  checks.push(["Node >=22", Number(process.versions.node.split(".")[0]) >= 22, "Install Node.js 22 or newer"]);
   checks.push(["npm/npx", hasCommand("npm") && hasCommand("npx"), "Install npm and ensure npm/npx are on PATH"]);
   checks.push(["ZenMCP build", await exists(path.join(PROJECT_ROOT, "dist", "src", "cli", "index.js")), "Run npm run build"]);
   checks.push(["Extension build", await exists(path.join(PROJECT_ROOT, "dist", "extension", "manifest.json")), "Run npm run build"]);
@@ -99,7 +99,7 @@ async function doctor(exitOnFailure = true): Promise<boolean> {
   return ok;
 }
 
-function assertNode(): void { if (Number(process.versions.node.split(".")[0]) < 20) throw new Error("Node.js 20 or newer is required"); }
+function assertNode(): void { if (Number(process.versions.node.split(".")[0]) < 22) throw new Error("Node.js 22 or newer is required"); }
 function hasCommand(name: "npm" | "npx"): boolean {
   const result = process.platform === "win32"
     ? spawnSync(process.env.ComSpec ?? "C:\\Windows\\System32\\cmd.exe", ["/d", "/s", "/c", `${name} --version`], { stdio: "ignore" })
