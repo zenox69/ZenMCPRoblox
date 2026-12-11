@@ -99,5 +99,21 @@ test("ChatGPT uses only specific generation controls and preserves tool tags in 
   const profiles = (globalThis as any).ZenMcpProviderProfiles;
   const instruction = (globalThis as any).ZenMcpSessionInstruction.build([], { prefix: "nonce", provider: "ChatGPT" });
   assert.ok(!profiles.resolve("chatgpt.com").stop.includes('button[aria-label*="Stop" i]'));
-  assert.ok(instruction.includes("\x60\x60\x60text\n<zenmcp-action>"));
+  assert.ok(instruction.includes("ZENMCP-ACTION-BEGIN\n"));
+});
+
+test("parser accepts standalone JSON and ASCII markers, but not JSON embedded in prose", async () => {
+  await import(pathToFileURL(path.join(PROJECT_ROOT, "extension/src/content/action-parser.js")).href + "?plain=" + Date.now());
+  const parser = (globalThis as typeof globalThis & { ZenMcpActionParser: { parse(text: string): unknown[] } }).ZenMcpActionParser;
+  const action = { v: 1, id: "session:3", method: "tools/call", params: { name: "get_place_info", arguments: {} } };
+  const json = JSON.stringify(action);
+  assert.deepEqual(parser.parse(json), [action]);
+  assert.deepEqual(parser.parse("ZENMCP-ACTION-BEGIN\n" + json + "\nZENMCP-ACTION-END"), [action]);
+  assert.deepEqual(parser.parse("\x60\x60\x60plaintext\n" + json + "\n\x60\x60\x60"), [action]);
+  assert.deepEqual(parser.parse("\x60\x60\x60json\n" + json + "\n\x60\x60\x60"), [action]);
+  assert.deepEqual(parser.parse("Here is the action: " + json), []);
+  assert.deepEqual(parser.parse("ZENMCP-ACTION-BEGIN\n" + json), []);
+  assert.deepEqual(parser.parse(JSON.stringify({ ...action, method: "shell" })), []);
+  assert.deepEqual(parser.parse(JSON.stringify({ ...action, id: 123 })), []);
+  assert.deepEqual(parser.parse(JSON.stringify({ ...action, params: { ...action.params, arguments: [] } })), []);
 });

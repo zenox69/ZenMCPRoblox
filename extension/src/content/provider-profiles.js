@@ -12,7 +12,7 @@
       composer: ['#prompt-textarea', 'textarea[data-testid="prompt-textarea"]', '[contenteditable="true"][data-testid="prompt-textarea"]'],
       send: ['[data-testid="send-button"]', 'button[aria-label="Send prompt"]', 'button[aria-label="Send message"]'],
       stop: ['[data-testid="stop-button"]', 'button[aria-label="Stop generating"]', 'button[aria-label="Stop streaming"]'],
-      assistant: ['[data-message-author-role="assistant"]', '[data-testid^="conversation-turn-"]:has([data-message-author-role="assistant"])']
+      assistant: ['[data-message-author-role="assistant"]', '[data-turn="assistant"]', '[data-testid^="conversation-turn-"]:has([data-message-author-role="assistant"])']
     },
     {
       id: "deepseek", name: "DeepSeek", hosts: ["chat.deepseek.com"],
