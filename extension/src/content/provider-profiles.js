@@ -12,7 +12,7 @@
       composer: ['#prompt-textarea', 'textarea[data-testid="prompt-textarea"]', '[contenteditable="true"][data-testid="prompt-textarea"]'],
       send: ['[data-testid="send-button"]', 'button[aria-label="Send prompt"]', 'button[aria-label="Send message"]'],
       stop: ['[data-testid="stop-button"]', 'button[aria-label="Stop generating"]', 'button[aria-label="Stop streaming"]'],
-      assistant: ['[data-message-author-role="assistant"]']
+      assistant: ['[data-dil-response][data-dil-message-id]', '[data-message-author-role="assistant"]']
     },
     {
       id: "deepseek", name: "DeepSeek", hosts: ["chat.deepseek.com"],
@@ -56,7 +56,7 @@
       ...common, ...profile,
       composer: unique([...(profile.composer || []), ...common.composer]),
       send: unique([...(profile.send || []), ...common.send]),
-      stop: unique([...(profile.stop || []), ...common.stop]),
+      stop: profile.id === "chatgpt" ? profile.stop : unique([...(profile.stop || []), ...common.stop]),
       assistant: unique([...(profile.assistant || []), ...common.assistant])
     };
   }

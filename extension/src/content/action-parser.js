@@ -13,7 +13,7 @@
       if (start < 0) break;
       const end = text.indexOf(CLOSE, start + OPEN.length);
       if (end < 0) break;
-      const raw = text.slice(start + OPEN.length, end).trim();
+      const raw = text.slice(start + OPEN.length, end).replace(/\\\s*$/, "").trim();
       cursor = end + CLOSE.length;
       if (!raw || raw.length > 100000) continue;
       try {
@@ -27,7 +27,7 @@
 
   function valid(value) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-    if (value.v !== 1 || value.method !== "tools/call" || !ID.test(value.id || "")) return false;
+    if (value.v !== 1 || value.method !== "tools/call" || typeof value.id !== "string" || !ID.test(value.id)) return false;
     const topKeys = Object.keys(value);
     if (topKeys.some(key => !["v", "id", "method", "params"].includes(key))) return false;
     const params = value.params;

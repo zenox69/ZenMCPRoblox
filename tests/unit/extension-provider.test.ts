@@ -10,6 +10,8 @@ test("extension parser accepts only strict ZenMCP tool-call blocks", async () =>
   const parser = (globalThis as typeof globalThis & { ZenMcpActionParser: { parse(text: string): unknown[] } }).ZenMcpActionParser;
   const valid = '<zenmcp-action>{"v":1,"id":"session:1","method":"tools/call","params":{"name":"get_place_info","arguments":{}}}</zenmcp-action>';
   assert.equal(parser.parse(valid).length, 1);
+  assert.equal(parser.parse(valid.replace("</zenmcp-action>", "\\</zenmcp-action>")).length, 1);
+  assert.equal(parser.parse(valid.replace('"session:1"', "123")).length, 0);
   assert.equal(parser.parse('ordinary assistant prose {"name":"delete_object"}').length, 0);
   assert.equal(parser.parse('<zenmcp-action>{"v":1,"id":"x","method":"shell","params":{}}</zenmcp-action>').length, 0);
   assert.equal(parser.parse('<zenmcp-action>{"v":1,"id":"x","method":"tools/call","params":{"name":"get_place_info","arguments":{},"script":"bad"}}</zenmcp-action>').length, 0);
@@ -88,4 +90,21 @@ test("custom icon assets and remembered draggable panel are included", async () 
   assert.match(panel, /pointerdown/);
   assert.match(panel, /panelPosition:/);
   assert.match(panel, /panel-position-set/);
+});
+
+test("ChatGPT profile recognizes current and legacy reply containers", async () => {
+  await import(pathToFileURL(path.join(PROJECT_ROOT, "extension/src/content/provider-profiles.js")).href + "?reply=" + Date.now());
+  const profiles = (globalThis as typeof globalThis & { ZenMcpProviderProfiles: { resolve(host: string): { assistant: string[]; stop: string[] } } }).ZenMcpProviderProfiles;
+  const profile = profiles.resolve("chatgpt.com");
+  assert.ok(profile.assistant.includes("[data-dil-response][data-dil-message-id]"));
+  assert.ok(profile.assistant.includes('[data-message-author-role="assistant"]'));
+  assert.ok(!profile.stop.includes('button[aria-label*="Stop" i]'));
+});
+
+test("panel initialization avoids HTML sinks and runs after the DOM is ready", async () => {
+  const source = await readFile(path.join(PROJECT_ROOT, "extension/src/content/webchat-provider.js"), "utf8");
+  const manifest = JSON.parse(await readFile(path.join(PROJECT_ROOT, "extension/manifest.json"), "utf8"));
+  assert.doesNotMatch(source, /\.innerHTML\s*=/);
+  assert.match(source, /document\.body\.appendChild\(bar\)/);
+  assert.equal(manifest.content_scripts[0].run_at, "document_idle");
 });

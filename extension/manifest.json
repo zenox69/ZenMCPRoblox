@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ZenMCPRoblox",
-  "version": "0.1.1",
+  "version": "0.1.4",
   "description": "Secure structured adapter between supported AI chat sites and the local ZenMCPRoblox bridge.",
   "minimum_chrome_version": "116",
   "icons": {
@@ -49,7 +49,7 @@
       "css": [
         "src/content/chatgpt-provider.css"
       ],
-      "run_at": "document_start"
+      "run_at": "document_idle"
     }
   ],
   "action": {
