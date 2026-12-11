@@ -413,11 +413,3 @@ The committed lockfile retains the 2.23.1 baseline for reproducible installs. Ru
 ### Bridge connection hotfix (extension 0.1.1)
 
 After pulling updates, stop the running ZenMCP process, run `npm install` and `npm run build`, then reload the existing unpacked `dist/extension` in the browser and refresh the AI page. Start with `npm run start`. The local bridge starts independently of the upstream backend and retries initialization if it fails. Open the Health URL printed in the terminal (default http://127.0.0.1:39393/health) to distinguish bridge, authentication and Studio problems. If the token is rejected, use Settings > Restore setup defaults. Credentials remain private; never share config.json or token values. Run setup if the upstream package/plugin needs updating, then restart Studio.
-
-### Chat action rendering hotfix (extension 0.1.2)
-
-Reload the rebuilt extension, refresh the AI chat and start a new ZenMCP session. The session prompt now uses fenced plain-text action blocks to preserve delimiters in Markdown, scans rendered text and code blocks, and retries detection after streaming finishes. The bridge connection and token storage are unchanged.
-
-### Extension 0.1.3 — Plain-text action compatibility
-
-The session prompt uses ASCII marker lines instead of HTML-like tags. The parser also accepts a standalone strict JSON envelope (including literal JSON/plaintext fences) and legacy action delimiters. It does not extract unmarked JSON from ordinary prose. A current session ID and a discovered tool name are still required. Reload the extension, refresh the chat, and start a new session. Use the panel's Check reply button if automatic detection stalls; it checks only the latest assistant reply and does not bypass validation or generation checks.
